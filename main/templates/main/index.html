@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+
+{% block main %}
+<div class="d-flex justify-content-between">
+    <div class="col-3">
+        <div class="list-group">
+            {% for category in categories %}
+            <a href="{% url 'ads_by_category' category.id %}" class="list-group-item list-group-item-action">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="col-8">
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for add in page.object_list %}
+           <div class="col">
+    <div class="card h-100">
+        <div style="position: relative;">
+            <!-- Rasm qismi -->
+            {% if add.image %}
+                <img src="{{ add.image.url }}" class="card-img-top" alt="{{ add.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSueLDTO5JKcsRGrSr0ELwN7d03DPqIkxoyvA&s" class="card-img-top" alt="image not found" style="height: 200px; object-fit: cover;">
+            {% endif %}
+
+            <a href="{% url 'add_adsmark' add.pk %}"
+               style="
+                 position: absolute;
+                 top: 10px;
+                 left: 10px;
+                 width: 36px;
+                 height: 36px;
+                 background: rgba(255,255,255,0.85);
+                 border-radius: 50%;
+                 display: flex;
+                 align-items: center;
+                 justify-content: center;
+                 text-decoration: none;
+                 backdrop-filter: blur(4px);
+                 box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+               ">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="20" height="20"
+                     viewBox="0 0 24 24"
+                     fill="{% if  add.like %}#e53935{% else %}none{% endif %}"
+                     stroke="#e53935"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">
+                <a href="{% url 'ads_detail' add.pk %}" class="text-decoration-none text-dark">{{ add.name }}</a>
+            </h5>
+            <p class="card-text text-muted">{{ add.description|truncatewords:10 }}</p>
+        </div>
+        <div class="card-footer bg-transparent border-top-0">
+            <small class="text-muted">{{ add.updated|date:"d.m.Y" }}</small>
+        </div>
+    </div>
+</div>
+            {%endfor%}
+            {% include 'main/components/_pagination.html' %}
+        </div>
+    </div>
+</div>
+
+{% endblock main %}

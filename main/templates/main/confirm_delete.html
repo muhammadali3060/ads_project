@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+
+
+{% block main %}
+<h1>siz haqiqatdan {{ ad.name }} ni ochirishga rozimisz</h1>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Ochirish</button>
+</form>
+
+<a href="{% url 'ads_detail' ad.pk %}">Ortga</a>
+
+{% endblock main %}

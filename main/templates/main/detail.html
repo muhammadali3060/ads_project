@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+
+{% block main %}
+<div class="row row-cols-1 row-cols-md-1 g-4">
+    <div class="col">
+        <div class="card h-100">
+            {% if ad.image %}
+            <img src="{{ ad.image.url }}" class="card-img-top" alt="...">
+            {% else %}
+            <img src="" class="card-img-top" alt="image not found">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ad.name}}</h5>
+                <p class="card-text">{{ ad.description }}</p>
+            </div>
+
+            {% if request.user.is_staff %}
+            <div class="card-body d-flex justify-content-between">
+                <div>
+                    <a href="{% url 'ads_delete' ad.id %}" class="btn btn-danger">Ochirish</a>
+                </div>
+                <div>
+                    <a href="{% url 'ads_update' ad.id %}" class="btn btn-success">Ozgartirish</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card-body">
+                <h3>Authorlar</h3>
+                {% for a in ad.author.all %}
+                <p>
+                    <a href="#" class="btn btn-light">{{ a.full_name }}</a>
+                </p>
+                {% endfor %}
+            </div>
+
+            <div class="card-body">
+                <h2>Nashriyot </h2>
+                <p>{{ ad.publisher }}</p>
+            </div>
+
+            <div class="card-footer">
+                <small class="text-muted">{{ad.updated}}</small>
+            </div>
+
+
+            <div class="card-body">
+                {% if request.user.is_authenticated %}
+                <form method="post" action="{% url 'created_comment' ad.id %}">
+                    {% csrf_token %}
+
+                    {{ form.as_p }}
+
+                    <button class="btn btn-success">Save</button>
+                </form>
+                {% else %}
+                <p>Izoh yozish uchun login qilishingiz kerak <a href="">Login</a></p>
+                {% endif %}
+            </div>
+
+            {% for comment in comments %}
+            <div class="card-body d-flex justify-content-between">
+                <div>
+                    <p>{{ comment.text }}</p>
+                    {% if comment.edited %}
+                    <p style="font-size 9pt;">(Ozgartirilgan)</p>
+                    {% endif %}
+                </div>
+                <div>
+                    <p><i>by</i>:
+                        <a href="">{{ comment.user.username }}</a>&nbsp;&nbsp;
+                        {% if comment.user == request.user %}
+                        <a href="{% url 'update_comment' comment.pk %}">✍️</a>&nbsp;&nbsp;
+                        {% endif %}
+
+                        {% if comment.user == request.user or request.user.is_superuser %}
+                        <a href="{% url 'delete_comment' comment.pk comment.ads.id %}">🚮</a>&nbsp;&nbsp;
+                        {% endif %}
+                    </p>
+                    <p style="font-size: 9pt;">{{ comment.created}}</p>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock main %}
